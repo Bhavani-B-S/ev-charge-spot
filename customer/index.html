@@ -322,7 +322,20 @@ function openAuth(mode='login',afterLogin=null){
   openModal(
     mode==='signup'?'Create customer account':'Customer login',
     `<form id="authForm" onsubmit="handleAuth(event,'${mode}')">
-      ${mode==='signup'?'<div class="field"><label>Full name</label><input id="authName" required placeholder="Your name"></div>':''}
+      
+${mode==='signup'?`
+<div class="field">
+  <label>Full name</label>
+  <input id="authName" required placeholder="Your name">
+</div>
+<div class="field">
+  <label>Phone number</label>
+  <input id="authPhone" type="tel" required
+    pattern="[0-9]{10}" maxlength="10"
+    placeholder="Enter 10-digit phone number">
+</div>
+`:''}
+
 
       <div class="field">
         <label>Email</label>
