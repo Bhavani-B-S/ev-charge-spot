@@ -317,7 +317,69 @@ async function confirmBooking(e, id) {
     toast(error.message || "Could not save booking.");
   }
 }
-function openAuth(mode='login',afterLogin=null){openModal(mode==='signup'?'Create customer account':'Customer login',`<form id="authForm" onsubmit="handleAuth(event,'${mode}')">${mode==='signup'?'<div class="field"><label>Full name</label><input id="authName" required placeholder="Your name"></div>':''}<div class="field"><label>Email</label><input id="authEmail" type="email" required placeholder="you@example.com"></div><div class="field"><label>Password</label><input id="authPassword" type="password" minlength="6" required placeholder="At least 6 characters"></div><button class="btn" style="width:100%" type="submit">${mode==='signup'?'Create account':'Log in'}</button><p style="font-size:11px;color:#71827b">Your account is securely managed by Firebase Authentication.</p><p style="font-size:13px">${mode==='signup'?'Already registered? <a href="#" onclick="event.preventDefault();openAuth(&quot;login&quot;)" style="color:#087a58;font-weight:700">Log in</a>':'New customer? <a href="#" onclick="event.preventDefault();openAuth(&quot;signup&quot;)" style="color:#087a58;font-weight:700">Create an account</a>'}</p></form>`);window.evcsAfterLogin=afterLogin}
+
+function openAuth(mode='login',afterLogin=null){
+  openModal(
+    mode==='signup'?'Create customer account':'Customer login',
+    `<form id="authForm" onsubmit="handleAuth(event,'${mode}')">
+      ${mode==='signup'?'<div class="field"><label>Full name</label><input id="authName" required placeholder="Your name"></div>':''}
+
+      <div class="field">
+        <label>Email</label>
+        <input id="authEmail" type="email" required placeholder="you@example.com">
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <div style="position:relative">
+          <input id="authPassword" type="password" minlength="6" required
+            placeholder="At least 6 characters"
+            style="padding-right:48px;width:100%;box-sizing:border-box">
+
+          <button type="button"
+            onclick="toggleAuthPassword()"
+            id="authPasswordToggle"
+            aria-label="Show password"
+            style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#71827b;font-size:19px;padding:5px">
+            <i class="fa-solid fa-eye-slash"></i>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn" style="width:100%" type="submit">
+        ${mode==='signup'?'Create account':'Log in'}
+      </button>
+
+      <p style="font-size:11px;color:#71827b">
+        Your account is securely managed by Firebase Authentication.
+      </p>
+
+      <p style="font-size:13px">
+        ${mode==='signup'?'Already registered? <a href="#" onclick="event.preventDefault();openAuth(&quot;login&quot;)" style="color:#087a58;font-weight:700">Log in</a>':'New customer? <a href="#" onclick="event.preventDefault();openAuth(&quot;signup&quot;)" style="color:#087a58;font-weight:700">Create an account</a>'}
+      </p>
+    </form>`
+  );
+
+  window.evcsAfterLogin=afterLogin;
+}
+
+function toggleAuthPassword(){
+  const password=document.getElementById('authPassword');
+  const toggle=document.getElementById('authPasswordToggle');
+
+  if(!password || !toggle) return;
+
+  const isHidden=password.type==='password';
+
+  password.type=isHidden?'text':'password';
+
+  toggle.innerHTML=isHidden
+    ? '<i class="fa-solid fa-eye"></i>'
+    : '<i class="fa-solid fa-eye-slash"></i>';
+
+  toggle.setAttribute('aria-label',isHidden?'Hide password':'Show password');
+}
+
 async function handleAuth(e,mode){
   e.preventDefault();
   const email=document.getElementById('authEmail').value.trim().toLowerCase();
