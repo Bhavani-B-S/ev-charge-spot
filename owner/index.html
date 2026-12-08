@@ -996,36 +996,60 @@ new MutationObserver(() => {
 
 async function deleteOwnerAccount() {
     const {
-        deleteUser, EmailAuthProvider, reauthenticateWithCredential,
-        doc, deleteDoc, collection, query, where, getDocs
+        deleteUser,
+        EmailAuthProvider,
+        reauthenticateWithCredential,
+        doc,
+        deleteDoc,
+        collection,
+        query,
+        where,
+        getDocs
     } = window.firebaseFunctions;
-    const db = window.firebaseDb;
+
+    await auth.authStateReady();
+
     const user = auth.currentUser;
 
-    if (!user) { alert('Please log in first.'); return; }
-    if (!confirm('Delete your provider account and all your charging spots? This cannot be undone.')) return;
+    if (!user) {
+        alert("Your session has expired. Please log in again.");
+        overlay.style.display = "flex";
+        return;
+    }
 
-    const password = prompt('Enter your password to confirm:');
+    if (!confirm("Delete your provider account and all your charging spots? This cannot be undone.")) {
+        return;
+    }
+
+    const password = prompt("Enter your password to confirm account deletion:");
     if (!password) return;
 
     try {
-        const cred = EmailAuthProvider.credential(user.email, password);
-        await reauthenticateWithCredential(user, cred);
+        const credential = EmailAuthProvider.credential(user.email, password);
+
+        await reauthenticateWithCredential(user, credential);
 
         const spots = await getDocs(
-            query(collection(db, 'chargingSpots'), where('ownerId', '==', user.uid))
+            query(
+                collection(db, "chargingSpots"),
+                where("ownerId", "==", user.uid)
+            )
         );
+
         await Promise.all(spots.docs.map(d => deleteDoc(d.ref)));
 
-        await deleteDoc(doc(db, 'providers', user.uid));
-        await deleteDoc(doc(db, 'users', user.uid));
+        await deleteDoc(doc(db, "providers", user.uid));
+        await deleteDoc(doc(db, "users", user.uid));
+
         await deleteUser(user);
 
-        alert('Your account has been deleted.');
-        window.location.href = '../index.html';
-    } catch (err) {
-        console.error(err);
-        alert('Could not delete account: ' + (err.code || err.message));
+        alert("Your provider account has been deleted.");
+        window.location.href = "../index.html";
+
+    } catch (error) {
+        console.error("Account deletion error:", error);
+
+        alert("Could not delete account: " + (error.code || error.message));
     }
 }
 
@@ -1105,11 +1129,20 @@ new MutationObserver(enhanceImageInputs)
         if (unsubscribe) { unsubscribe(); unsubscribe = null; }
 
         if (!user) {
-            logoutBtn.style.display = 'none';
-            window.setLiveBookings([]);
-            overlay.style.display = 'flex';
-            return;
-        }
+    logoutBtn.style.display = 'none';
+    deleteBtn.style.display = 'none';
+    switchBtn.style.display = 'none';
+
+    window.setLiveBookings([]);
+
+    provider = { ...DEFAULT_PROVIDER };
+    localStorage.removeItem('evcsProviderProfile');
+
+    render();
+
+    overlay.style.display = 'flex';
+    return;
+}
 
         try {
             // Customers can't use the provider dashboard
