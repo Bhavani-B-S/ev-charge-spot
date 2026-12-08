@@ -2,6 +2,9 @@
 <html lang="en">
 
 <head>
+    <script>
+  if (!sessionStorage.getItem('evcsEntered')) { location.replace('../'); }
+</script>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -866,12 +869,55 @@ async function updateBooking(id, status) {
     </script>
     <script type="module">
     import { auth, db } from "../js/firebase.js";
-    import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-    import { doc, setDoc, getDoc, updateDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+    
+import {
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged,
+    deleteUser,
+    EmailAuthProvider,
+    reauthenticateWithCredential
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+    doc,
+    setDoc,
+    getDoc,
+    updateDoc,
+    collection,
+    query,
+    where,
+    onSnapshot,
+    deleteDoc,
+    getDocs
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
 
     window.firebaseAuth = auth;
     window.firebaseDb = db;
-    window.firebaseFunctions = { ...(window.firebaseFunctions || {}), createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, doc, setDoc, getDoc, updateDoc, collection, query, where, onSnapshot };
+    
+window.firebaseFunctions = {
+    ...(window.firebaseFunctions || {}),
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged,
+    deleteUser,
+    EmailAuthProvider,
+    reauthenticateWithCredential,
+    doc,
+    setDoc,
+    getDoc,
+    updateDoc,
+    collection,
+    query,
+    where,
+    onSnapshot,
+    deleteDoc,
+    getDocs
+};
+
 
     console.log("Owner connected to Firebase!");
 
