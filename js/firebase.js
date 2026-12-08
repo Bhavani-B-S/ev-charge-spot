@@ -4,14 +4,23 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebas
 import {
   getAuth,
   createUserWithEmailAndPassword,
-  signInWithEmailAndPassword
+  signInWithEmailAndPassword,
+  signOut,
+  deleteUser,
+  EmailAuthProvider,
+  reauthenticateWithCredential
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
   getFirestore,
   doc,
   setDoc,
-  getDoc
+  getDoc,
+  deleteDoc,
+  collection,
+  query,
+  where,
+  getDocs
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -34,9 +43,18 @@ window.firebaseDb = db;
 window.firebaseFunctions = {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signOut,
+  deleteUser,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
   doc,
   setDoc,
-  getDoc
+  getDoc,
+  deleteDoc,
+  collection,
+  query,
+  where,
+  getDocs
 };
 
 console.log("EV Charge Spot Firebase connected!");
