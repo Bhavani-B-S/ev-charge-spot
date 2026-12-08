@@ -980,6 +980,13 @@ if (navBtn) {
     navBtn.after(logoutBtn);
     logoutBtn.after(switchBtn);
     switchBtn.after(deleteBtn);
+
+    // Keep Delete Account button visible
+    deleteBtn.style.setProperty(
+        'display',
+        'inline-block',
+        'important'
+    );
 }
 // show/hide the extra buttons together with Log out
 new MutationObserver(() => {
