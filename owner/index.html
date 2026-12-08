@@ -761,12 +761,25 @@ await setDoc(usersRef, {
 }, { merge: true });
 
     console.log("Saving providers document:", user.uid);
-    await setDoc(doc(window.firebaseDb, "providers", user.uid), provider);
+    await setDoc(doc(window.firebaseDb, "providers", user.uid), {
+    ...provider,
+    uid: user.uid,
+    email: user.email
+}, { merge: true });
 
-    put('evcsProviderProfile', provider);
-    closeModal();
-    toast(name + ' profile saved successfully!');
-    render();
+provider = {
+    ...window.DEFAULT_PROVIDER,
+    ...provider,
+    uid: user.uid,
+    email: user.email
+};
+
+put('evcsProviderProfile', provider);
+
+closeModal();
+render();
+
+toast(name + ' profile saved successfully!');
 
   } catch (error) {
     console.error(error);
@@ -927,8 +940,13 @@ window.firebaseFunctions = {
     overlay.innerHTML = `
         <form id="loginForm" style="background:#fff;border-radius:18px;padding:28px;width:100%;max-width:380px;display:grid;gap:12px">
             <h2 style="margin:0">Provider login</h2>
-            <input id="loginEmail" type="email" required placeholder="Email" style="padding:12px;border:1px solid #ccc;border-radius:10px">
-            <input id="loginPassword" type="password" required placeholder="Password" style="padding:12px;border:1px solid #ccc;border-radius:10px">
+            <input id="loginEmail" type="email" required placeholder="Email"
+       autocomplete="off"
+       style="padding:12px;border:1px solid #ccc;border-radius:10px">
+
+<input id="loginPassword" type="password" required placeholder="Password"
+       autocomplete="new-password"
+       style="padding:12px;border:1px solid #ccc;border-radius:10px">
             <div id="loginError" style="color:#b42318;font-size:14px;min-height:18px"></div>
             <button class="btn" type="submit">Log in</button>
             <button class="btn outline" type="button" id="loginCreate">New provider? Create profile</button>
@@ -1122,7 +1140,21 @@ function enhanceImageInputs() {
 new MutationObserver(enhanceImageInputs)
     .observe(document.getElementById('modalContent'), { childList: true, subtree: true }); 
 // ---------- Auth state + live bookings ----------
-    const DEFAULT_PROVIDER = { name: '', email: '', phone: '', spotName: '', address: '', connector: 'Type 2', power: '7.4 kW', price: 12, hours: '9:00 AM – 8:00 PM', days: 'Monday – Sunday', facilities: 'Parking available', description: '', hasCharger: false };
+   window.DEFAULT_PROVIDER = {
+    name: '',
+    email: '',
+    phone: '',
+    spotName: '',
+    address: '',
+    connector: 'Type 2',
+    power: '7.4 kW',
+    price: 12,
+    hours: '9:00 AM – 8:00 PM',
+    days: 'Monday – Sunday',
+    facilities: 'Parking available',
+    description: '',
+    hasCharger: false
+};
     let unsubscribe = null;
 
     onAuthStateChanged(auth, async (user) => {
@@ -1135,7 +1167,7 @@ new MutationObserver(enhanceImageInputs)
 
     window.setLiveBookings([]);
 
-    provider = { ...DEFAULT_PROVIDER };
+    provider = { ...window.DEFAULT_PROVIDER };
     localStorage.removeItem('evcsProviderProfile');
 
     render();
@@ -1155,9 +1187,16 @@ new MutationObserver(enhanceImageInputs)
 
             // Load this provider's own profile
             const p = await getDoc(doc(db, 'providers', user.uid));
-            provider = p.exists() ? { ...DEFAULT_PROVIDER, ...p.data() } : { ...DEFAULT_PROVIDER };
-            put('evcsProviderProfile', provider);
-            render();
+
+if (p.exists()) {
+    provider = { ...window.DEFAULT_PROVIDER, ...p.data() };
+} else {
+    provider = { ...window.DEFAULT_PROVIDER };
+    localStorage.removeItem('evcsProviderProfile');
+}
+
+put('evcsProviderProfile', provider);
+render();
         } catch (err) {
             console.error('Profile load error:', err);
         }
